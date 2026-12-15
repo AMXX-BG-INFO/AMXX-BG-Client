@@ -1,0 +1,3 @@
+amxx-bg.info
+master.amxx-bg.info
+forum.amxx-bg.info

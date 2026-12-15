@@ -1,0 +1,17 @@
+[Unit]
+Description=AMXX-BG Client Auto-Updater Server
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/amxxbg-update-server
+Environment=PORT=8787
+Environment=HOST=127.0.0.1
+Environment=PUBLIC_BASE_URL=https://update.amxx-bg.info
+EnvironmentFile=/opt/amxxbg-update-server/.env
+ExecStart=/usr/bin/node /opt/amxxbg-update-server/server.js
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

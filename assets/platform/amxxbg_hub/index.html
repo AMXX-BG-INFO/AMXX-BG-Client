@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+	<meta charset="utf-8">
+	<title>AMXX-BG Client Hub</title>
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<!-- Top-left subtle brand badge above stock VGUI menu -->
+	<div id="brand-corner">
+		<img src="logo.png" alt="AMXX-BG" class="brand-logo-img">
+		<div class="brand-text">
+			<div class="brand-title">AMXX-BG <span>CLIENT</span></div>
+			<div class="brand-sub" data-i18n="brandSub">master.amxx-bg.info:27010</div>
+		</div>
+	</div>
+
+	<!-- Compact bar when collapsed or in-game -->
+	<div id="hub-minimized" class="hidden">
+		<span class="mini-dot"></span>
+		<span class="mini-title">AMXX-BG HUB</span>
+		<button type="button" id="btn-expand-hub" class="btn btn-accent btn-xs" data-i18n="expandHub">Отвори Hub</button>
+	</div>
+
+	<!-- Main AMXX-BG Hub Panel (right side, leaves space for stock CS menu on the left) -->
+	<div id="hub-shell">
+		<!-- Header -->
+		<div class="hub-header">
+			<div class="header-left">
+				<div class="nav-tabs" id="nav-tabs">
+					<button type="button" class="nav-tab active" data-tab="servers">
+						<span data-i18n="tabServers">Сървъри</span>
+						<span class="tab-badge" id="badge-servers">0</span>
+					</button>
+					<button type="button" class="nav-tab" data-tab="favorites">
+						<span data-i18n="tabFavorites">Любими</span>
+						<span class="tab-badge" id="badge-favorites">0</span>
+					</button>
+					<button type="button" class="nav-tab" data-tab="history">
+						<span data-i18n="tabHistory">История</span>
+					</button>
+					<button type="button" class="nav-tab" data-tab="demos">
+						<span data-i18n="tabDemos">Медия</span>
+						<span class="tab-badge" id="badge-demos">0</span>
+					</button>
+					<button type="button" class="nav-tab" data-tab="profiles">
+						<span data-i18n="tabProfiles">FPS &amp; Мерник</span>
+					</button>
+					<button type="button" class="nav-tab" data-tab="community">
+						<span data-i18n="tabCommunity">AMXX-BG</span>
+					</button>
+				</div>
+			</div>
+			<div class="header-right">
+				<div class="quick-connect-box">
+					<input type="text" id="quick-connect-input" placeholder="IP:PORT..." autocomplete="off">
+					<button type="button" id="btn-quick-connect" class="btn btn-accent btn-sm" data-i18n="connect">Влез</button>
+				</div>
+				<button type="button" id="btn-lang-toggle" class="btn btn-ghost btn-sm" title="BG / EN">BG</button>
+				<button type="button" id="btn-collapse-hub" class="btn btn-ghost btn-sm" data-i18n="hideHub" title="Скрий панела">_</button>
+			</div>
+		</div>
+
+		<!-- TAB 1: INTERNET SERVERS (AMXX-BG MasterServer) -->
+		<div class="tab-view active" id="view-servers">
+			<div class="stats-strip">
+				<div class="stat-pill">
+					<span class="stat-label" data-i18n="statMaster">MasterServer:</span>
+					<span class="stat-val accent">master.amxx-bg.info:27010</span>
+				</div>
+				<div class="stat-pill">
+					<span class="stat-label" data-i18n="statOnline">Онлайн:</span>
+					<span class="stat-val" id="stat-servers-count">0</span>
+				</div>
+				<div class="stat-pill">
+					<span class="stat-label" data-i18n="statPlayers">Играчи:</span>
+					<span class="stat-val green" id="stat-players-count">0</span>
+				</div>
+				<div class="stat-pill">
+					<span class="stat-label" data-i18n="statBg">BG Сървъри:</span>
+					<span class="stat-val" id="stat-bg-count">0</span>
+				</div>
+				<div class="stats-actions">
+					<button type="button" id="btn-refresh-servers" class="btn btn-primary btn-sm" data-i18n="refresh">Обнови</button>
+					<button type="button" id="btn-native-browser" class="btn btn-ghost btn-sm" data-i18n="classicBrowser">Класически списък</button>
+				</div>
+			</div>
+
+			<div class="filters-bar">
+				<div class="filter-row-top">
+					<input type="text" id="server-search" class="search-input" data-i18n-placeholder="searchServers" placeholder="Търси сървър, карта или IP...">
+					<label class="chk-pill chk-bg">
+						<input type="checkbox" id="chk-bg-only">
+						<span data-i18n="filterBgOnly">Само BG</span>
+					</label>
+					<label class="chk-pill">
+						<input type="checkbox" id="chk-has-players">
+						<span data-i18n="filterHasPlayers">С играчи</span>
+					</label>
+					<label class="chk-pill">
+						<input type="checkbox" id="chk-not-full">
+						<span data-i18n="filterNotFull">Непълни</span>
+					</label>
+					<label class="chk-pill">
+						<input type="checkbox" id="chk-no-pass">
+						<span data-i18n="filterNoPass">Без парола</span>
+					</label>
+					<select id="server-sort" class="sort-select">
+						<option value="players" data-i18n="sortPlayers">Сортирай: Играчи</option>
+						<option value="ping" data-i18n="sortPing">Сортирай: Пинг</option>
+						<option value="name" data-i18n="sortName">Сортирай: Име</option>
+					</select>
+				</div>
+				<div class="mode-chips" id="mode-chips"></div>
+			</div>
+
+			<div class="list-header server-grid-head">
+				<div class="col-flag">BG</div>
+				<div class="col-name" data-i18n="colServer">Сървър</div>
+				<div class="col-mode" data-i18n="colMode">Мод</div>
+				<div class="col-map" data-i18n="colMap">Карта</div>
+				<div class="col-players" data-i18n="colPlayers">Играчи</div>
+				<div class="col-ping" data-i18n="colPing">Пинг</div>
+				<div class="col-act"></div>
+			</div>
+
+			<div class="scroll-list" id="servers-list">
+				<div class="empty-state" data-i18n="loadingServers">Зареждане на сървъри от master.amxx-bg.info...</div>
+			</div>
+		</div>
+
+		<!-- TAB 2: FAVORITES -->
+		<div class="tab-view" id="view-favorites">
+			<div class="sub-toolbar">
+				<div class="sub-title" data-i18n="favTitle">Любими сървъри</div>
+				<div class="sub-actions">
+					<input type="text" id="add-fav-input" class="inline-input" placeholder="IP:PORT">
+					<button type="button" id="btn-add-fav" class="btn btn-accent btn-sm" data-i18n="addFavorite">+ Добави</button>
+					<button type="button" id="btn-refresh-favs" class="btn btn-primary btn-sm" data-i18n="refresh">Обнови</button>
+				</div>
+			</div>
+			<div class="scroll-list" id="favorites-list">
+				<div class="empty-state" data-i18n="noFavorites">Няма добавени любими сървъри.</div>
+			</div>
+		</div>
+
+		<!-- TAB 3: HISTORY -->
+		<div class="tab-view" id="view-history">
+			<div class="sub-toolbar">
+				<div class="sub-title" data-i18n="histTitle">Последно играни сървъри</div>
+				<div class="sub-actions">
+					<button type="button" id="btn-refresh-history" class="btn btn-primary btn-sm" data-i18n="refresh">Обнови</button>
+				</div>
+			</div>
+			<div class="scroll-list" id="history-list">
+				<div class="empty-state" data-i18n="noHistory">Все още няма история на сървъри.</div>
+			</div>
+		</div>
+
+		<!-- TAB 4: DEMO MANAGER & SCREENSHOTS -->
+		<div class="tab-view" id="view-demos">
+			<div class="sub-toolbar">
+				<div class="sub-tabs-group">
+					<button type="button" class="sub-tab active" data-media-tab="demos">
+						<span data-i18n="subDemos">Демота (.dem)</span>
+						<span class="tab-badge" id="badge-sub-demos">0</span>
+					</button>
+					<button type="button" class="sub-tab" data-media-tab="screenshots">
+						<span data-i18n="subScreenshots">Снимки (amx_ss)</span>
+						<span class="tab-badge" id="badge-sub-shots">0</span>
+					</button>
+				</div>
+				<div class="sub-actions">
+					<input type="text" id="demo-search" class="inline-input" data-i18n-placeholder="searchDemos" placeholder="Търси файл...">
+					<button type="button" id="btn-open-cstrike-folder" class="btn btn-ghost btn-sm" data-i18n="openFolder">Папка</button>
+					<button type="button" id="btn-refresh-demos" class="btn btn-primary btn-sm" data-i18n="refresh">Обнови</button>
+					<button type="button" id="btn-native-demoplayer" class="btn btn-ghost btn-sm" data-i18n="openDemoUi">Demo Player</button>
+				</div>
+			</div>
+
+			<div id="media-pane-demos">
+				<div class="list-header demo-grid-head">
+					<div class="dcol-name" data-i18n="colDemoName">Файл</div>
+					<div class="dcol-folder" data-i18n="colDemoFolder">Папка</div>
+					<div class="dcol-size" data-i18n="colDemoSize">Размер</div>
+					<div class="dcol-date" data-i18n="colDemoDate">Дата</div>
+					<div class="dcol-act" data-i18n="colDemoActions">Действия</div>
+				</div>
+
+				<div class="scroll-list" id="demos-list">
+					<div class="empty-state" data-i18n="loadingDemos">Сканиране за .dem файлове...</div>
+				</div>
+			</div>
+
+			<div id="media-pane-screenshots" class="hidden">
+				<div class="list-header shot-grid-head">
+					<div class="scol-thumb">IMG</div>
+					<div class="scol-name" data-i18n="colDemoName">Файл</div>
+					<div class="scol-folder" data-i18n="colDemoFolder">Папка</div>
+					<div class="scol-size" data-i18n="colDemoSize">Размер</div>
+					<div class="scol-date" data-i18n="colDemoDate">Дата</div>
+					<div class="scol-act" data-i18n="colDemoActions">Действия</div>
+				</div>
+
+				<div class="scroll-list" id="screenshots-list">
+					<div class="empty-state" data-i18n="loadingShots">Сканиране за скрийншоти...</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- TAB 5: FPS & GAME PROFILES + CROSSHAIR STUDIO -->
+		<div class="tab-view" id="view-profiles">
+			<div class="sub-toolbar">
+				<div class="sub-tabs-group">
+					<button type="button" class="sub-tab active" data-prof-tab="fps" data-i18n="subFpsProfiles">Профили &amp; FPS</button>
+					<button type="button" class="sub-tab" data-prof-tab="crosshair" data-i18n="subCrosshair">Crosshair Studio</button>
+					<span class="backup-badge" id="profile-backup-status"></span>
+				</div>
+				<div class="sub-actions">
+					<button type="button" id="btn-backup-cfg" class="btn btn-primary btn-sm" data-i18n="backupCfg">Backup config.cfg</button>
+					<button type="button" id="btn-restore-cfg" class="btn btn-danger btn-sm" data-i18n="restoreCfg">Възстанови Backup</button>
+				</div>
+			</div>
+
+			<div class="profiles-scroll" id="prof-pane-fps">
+				<div class="section-label" data-i18n="profilesSection">Избери готов профил (автоматично пази backup на config.cfg)</div>
+				<div class="profiles-grid" id="profiles-grid"></div>
+
+				<div class="section-label" style="margin-top:14px;" data-i18n="tweaksSection">Бързи FPS &amp; Визуални настройки (1 клик)</div>
+				<div class="tweaks-panel" id="tweaks-panel">
+					<div class="tweak-row">
+						<div class="tweak-label" data-i18n="twFpsMax">FPS Лимит (fps_max)</div>
+						<div class="tweak-controls" data-tweak-group="fps">
+							<button type="button" class="btn btn-xs tweak-btn" data-fps="100">100</button>
+							<button type="button" class="btn btn-xs tweak-btn" data-fps="144">144</button>
+							<button type="button" class="btn btn-xs tweak-btn" data-fps="200">200</button>
+							<button type="button" class="btn btn-xs tweak-btn" data-fps="300">300</button>
+							<button type="button" class="btn btn-xs tweak-btn" data-fps="500">500</button>
+						</div>
+					</div>
+					<div class="tweak-row">
+						<div class="tweak-label" data-i18n="twVsync">V-Sync (gl_vsync)</div>
+						<div class="tweak-controls">
+							<button type="button" class="btn btn-xs tweak-btn" data-cvar="gl_vsync" data-val="0">OFF</button>
+							<button type="button" class="btn btn-xs tweak-btn" data-cvar="gl_vsync" data-val="1">ON</button>
+						</div>
+					</div>
+					<div class="tweak-row">
+						<div class="tweak-label" data-i18n="twShowFps">FPS Брояч (cl_showfps)</div>
+						<div class="tweak-controls">
+							<button type="button" class="btn btn-xs tweak-btn" data-cvar="cl_showfps" data-val="0">OFF</button>
+							<button type="button" class="btn btn-xs tweak-btn" data-cvar="cl_showfps" data-val="1">ON</button>
+						</div>
+					</div>
+					<div class="tweak-row">
+						<div class="tweak-label" data-i18n="twNetGraph">Net Graph (net_graph)</div>
+						<div class="tweak-controls">
+							<button type="button" class="btn btn-xs tweak-btn" data-cvar="net_graph" data-val="0">OFF</button>
+							<button type="button" class="btn btn-xs tweak-btn" data-cvar="net_graph" data-val="1">1</button>
+							<button type="button" class="btn btn-xs tweak-btn" data-cvar="net_graph" data-val="3">3</button>
+						</div>
+					</div>
+					<div class="tweak-row">
+						<div class="tweak-label" data-i18n="twShadows">Сенки (cl_shadows)</div>
+						<div class="tweak-controls">
+							<button type="button" class="btn btn-xs tweak-btn" data-cvar="cl_shadows" data-val="0">OFF</button>
+							<button type="button" class="btn btn-xs tweak-btn" data-cvar="cl_shadows" data-val="1">ON</button>
+						</div>
+					</div>
+					<div class="tweak-row">
+						<div class="tweak-label" data-i18n="twWeather">Време / Дъжд (cl_weather)</div>
+						<div class="tweak-controls">
+							<button type="button" class="btn btn-xs tweak-btn" data-cvar="cl_weather" data-val="0">OFF</button>
+							<button type="button" class="btn btn-xs tweak-btn" data-cvar="cl_weather" data-val="1">ON</button>
+						</div>
+					</div>
+					<div class="tweak-row">
+						<div class="tweak-label" data-i18n="twHorPlus">16:9 Widescreen FOV (fov_horplus)</div>
+						<div class="tweak-controls">
+							<button type="button" class="btn btn-xs tweak-btn" data-cvar="fov_horplus" data-val="0">OFF</button>
+							<button type="button" class="btn btn-xs tweak-btn" data-cvar="fov_horplus" data-val="1">ON</button>
+						</div>
+					</div>
+					<div class="tweak-row">
+						<div class="tweak-label" data-i18n="twRadar">Радар (hud_radar_mode)</div>
+						<div class="tweak-controls">
+							<button type="button" class="btn btn-xs tweak-btn" data-cvar="hud_radar_mode" data-val="0" data-i18n="radarClassic">Класически</button>
+							<button type="button" class="btn btn-xs tweak-btn" data-cvar="hud_radar_mode" data-val="1" data-i18n="radarModern">Модерен</button>
+						</div>
+					</div>
+					<div class="tweak-row">
+						<div class="tweak-label" data-i18n="twBob">Анимация на оръжието (cl_bobstyle)</div>
+						<div class="tweak-controls">
+							<button type="button" class="btn btn-xs tweak-btn" data-cvar="cl_bobstyle" data-val="0">CS 1.6</button>
+							<button type="button" class="btn btn-xs tweak-btn" data-cvar="cl_bobstyle" data-val="1">Old</button>
+							<button type="button" class="btn btn-xs tweak-btn" data-cvar="cl_bobstyle" data-val="2">CS:GO</button>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Crosshair Studio Sub-Pane -->
+			<div class="profiles-scroll hidden" id="prof-pane-crosshair">
+				<div class="ch-layout">
+					<div class="ch-left">
+						<div class="ch-preview-card">
+							<div class="ch-bg-bar">
+								<span class="ch-bg-label" data-i18n="chPreviewBg">Фон:</span>
+								<button type="button" class="btn btn-xs tweak-btn active" data-ch-bg="dust2">Dust2</button>
+								<button type="button" class="btn btn-xs tweak-btn" data-ch-bg="dark" data-i18n="chBgDark">Тъмен</button>
+								<button type="button" class="btn btn-xs tweak-btn" data-ch-bg="sky" data-i18n="chBgSky">Небе</button>
+							</div>
+							<canvas id="ch-canvas" width="260" height="190"></canvas>
+							<div class="ch-presets-row">
+								<button type="button" class="btn btn-xs btn-ghost" data-ch-preset="green_classic">Classic Green</button>
+								<button type="button" class="btn btn-xs btn-ghost" data-ch-preset="cyan_t">Pro Cyan T</button>
+								<button type="button" class="btn btn-xs btn-ghost" data-ch-preset="dot_white">Headshot Dot</button>
+								<button type="button" class="btn btn-xs btn-ghost" data-ch-preset="amber_circle">AMXX-BG Circle</button>
+							</div>
+						</div>
+						<div class="ch-cmd-box">
+							<div class="ch-cmd-text" id="ch-cmd-preview"></div>
+							<button type="button" id="btn-copy-ch" class="btn btn-ghost btn-xs" data-i18n="copyCmds">Копирай команди</button>
+						</div>
+					</div>
+					<div class="ch-right">
+						<div class="tweaks-panel">
+							<div class="tweak-row">
+								<div class="tweak-label" data-i18n="chType">Стил (cl_crosshair_type)</div>
+								<div class="tweak-controls">
+									<button type="button" class="btn btn-xs tweak-btn" data-ch-type="0">Cross</button>
+									<button type="button" class="btn btn-xs tweak-btn" data-ch-type="1">T-Shape</button>
+									<button type="button" class="btn btn-xs tweak-btn" data-ch-type="2">Circle</button>
+									<button type="button" class="btn btn-xs tweak-btn" data-ch-type="3">Dot</button>
+								</div>
+							</div>
+							<div class="tweak-row">
+								<div class="tweak-label" data-i18n="chSize">Размер (cl_crosshair_size)</div>
+								<div class="tweak-controls">
+									<button type="button" class="btn btn-xs tweak-btn" data-ch-size="small">Small</button>
+									<button type="button" class="btn btn-xs tweak-btn" data-ch-size="medium">Medium</button>
+									<button type="button" class="btn btn-xs tweak-btn" data-ch-size="large">Large</button>
+									<button type="button" class="btn btn-xs tweak-btn" data-ch-size="auto">Auto</button>
+								</div>
+							</div>
+							<div class="tweak-row">
+								<div class="tweak-label" data-i18n="chTrans">Прозрачност (translucent)</div>
+								<div class="tweak-controls">
+									<button type="button" class="btn btn-xs tweak-btn" data-ch-trans="0">OFF</button>
+									<button type="button" class="btn btn-xs tweak-btn" data-ch-trans="1">ON</button>
+								</div>
+							</div>
+							<div class="tweak-row">
+								<div class="tweak-label" data-i18n="chDyn">Динамичен (dynamic)</div>
+								<div class="tweak-controls">
+									<button type="button" class="btn btn-xs tweak-btn" data-ch-dyn="0">OFF</button>
+									<button type="button" class="btn btn-xs tweak-btn" data-ch-dyn="1">ON</button>
+								</div>
+							</div>
+							<div class="tweak-row">
+								<div class="tweak-label" data-i18n="chPalette">Бързи цветове</div>
+								<div class="tweak-controls" id="ch-swatches"></div>
+							</div>
+							<div class="tweak-row">
+								<div class="tweak-label">R: <span id="ch-r-val">50</span></div>
+								<div class="tweak-controls"><input type="range" id="ch-r" min="0" max="255" value="50" class="ch-slider"></div>
+							</div>
+							<div class="tweak-row">
+								<div class="tweak-label">G: <span id="ch-g-val">250</span></div>
+								<div class="tweak-controls"><input type="range" id="ch-g" min="0" max="255" value="250" class="ch-slider"></div>
+							</div>
+							<div class="tweak-row">
+								<div class="tweak-label">B: <span id="ch-b-val">50</span></div>
+								<div class="tweak-controls"><input type="range" id="ch-b" min="0" max="255" value="50" class="ch-slider"></div>
+							</div>
+						</div>
+						<div class="ch-apply-bar">
+							<button type="button" id="btn-apply-crosshair" class="btn btn-accent" data-i18n="applyCrosshair">Приложи мерника в играта</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- TAB 6: COMMUNITY & TOOLS -->
+		<div class="tab-view" id="view-community">
+			<div class="community-wrap">
+				<div class="hero-card">
+					<div class="hero-badge">OFFICIAL COMMUNITY BUILD</div>
+					<h2>AMXX-BG.INFO — Counter-Strike 1.6</h2>
+					<p data-i18n="heroDesc">
+						Персонализиран CS 1.6 клиент, базиран на NextClient технологията, оптимизиран за българската CS 1.6 общност и директно свързан с MasterServer-а на AMXX-BG.INFO.
+					</p>
+					<div class="hero-meta">
+						<span class="meta-chip">MasterServer: <b>master.amxx-bg.info:27010</b></span>
+						<span class="meta-chip">Steam: <b>Steam Legacy (8684) &bull; VAC Safe</b></span>
+						<span class="meta-chip">Portal: <b>https://amxx-bg.info</b></span>
+					</div>
+				</div>
+
+				<div class="cards-row">
+					<div class="info-card">
+						<h3 data-i18n="cardQuickActions">Бързи действия</h3>
+						<div class="action-grid">
+							<button type="button" class="btn btn-primary" id="btn-act-browser" data-i18n="actBrowser">Класически Server Browser</button>
+							<button type="button" class="btn btn-primary" id="btn-act-create" data-i18n="actCreate">Създай локална игра</button>
+							<button type="button" class="btn btn-primary" id="btn-act-options" data-i18n="actOptions">Настройки на играта</button>
+							<button type="button" class="btn btn-primary" id="btn-act-demo" data-i18n="actDemo">Отвори Demo Player</button>
+						</div>
+					</div>
+
+					<div class="info-card">
+						<h3 data-i18n="cardFeatures">Включено в AMXX-BG Client</h3>
+						<ul class="feat-list">
+							<li data-i18n="feat1">Директна връзка с AMXX-BG.INFO MasterServer (master.amxx-bg.info:27010)</li>
+							<li data-i18n="feat2">Вграден Demo Manager (Play, ViewDemo, Преименуване, Изтриване)</li>
+							<li data-i18n="feat3">BG Server Browser с автоматични модове (Dust2 Only, Classic, Respawn, Furien, CS:GO Mod)</li>
+							<li data-i18n="feat4">100% съвместимост с NextClient AMX Mod X Server API и защита от slowhacking</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Live Server Inspector Drawer -->
+		<div id="server-inspector" class="hidden">
+			<div class="insp-header">
+				<div class="insp-title-wrap">
+					<span class="insp-name" id="insp-name">Server</span>
+					<span class="insp-meta" id="insp-meta">0.0.0.0:27015</span>
+				</div>
+				<div class="insp-actions">
+					<button type="button" id="btn-insp-copy" class="btn btn-primary btn-xs" data-i18n="copyIp">Копирай IP</button>
+					<button type="button" id="btn-insp-join" class="btn btn-accent btn-xs" data-i18n="connect">Влез</button>
+					<button type="button" id="btn-insp-close" class="btn btn-ghost btn-xs">X</button>
+				</div>
+			</div>
+			<div class="insp-players-wrap" id="insp-players-list"></div>
+		</div>
+
+		<!-- Footer status bar -->
+		<div class="hub-footer">
+			<div id="status-message" class="status-msg">AMXX-BG Client готов.</div>
+			<div class="footer-right">
+				<span class="footer-ver">AMXX-BG Client &bull; based on NextClient</span>
+			</div>
+		</div>
+	</div>
+
+	<!-- Modal dialog for rename / delete demo -->
+	<div id="modal-backdrop" class="hidden">
+		<div class="modal-box">
+			<div class="modal-title" id="modal-title">Потвърждение</div>
+			<div class="modal-body" id="modal-body"></div>
+			<input type="text" id="modal-input" class="modal-input hidden" autocomplete="off">
+			<div class="modal-actions">
+				<button type="button" id="modal-cancel" class="btn btn-ghost btn-sm" data-i18n="cancel">Отказ</button>
+				<button type="button" id="modal-confirm" class="btn btn-accent btn-sm" data-i18n="confirm">Потвърди</button>
+			</div>
+		</div>
+	</div>
+
+	<script src="app.js"></script>
+</body>
+</html>

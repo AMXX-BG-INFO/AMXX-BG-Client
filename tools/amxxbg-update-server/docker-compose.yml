@@ -1,0 +1,15 @@
+services:
+  amxxbg-updater:
+    build: .
+    container_name: amxxbg-updater
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      - PORT=8787
+      - HOST=0.0.0.0
+      - PUBLIC_BASE_URL=https://update.amxx-bg.info
+      - UPDATER_AES_KEY=${UPDATER_AES_KEY}
+      - STORAGE_DIR=/data/storage
+    volumes:
+      - ./storage:/data/storage
