@@ -1,6 +1,8 @@
 #include "AcceptedDomains.h"
 #include <algorithm>
 #include <cctype>
+#include <cstring>
+#include <cwchar>
 #include <filesystem>
 #include <string_view>
 #include <set>

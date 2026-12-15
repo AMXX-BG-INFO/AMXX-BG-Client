@@ -1,7 +1,5 @@
 #include "ExtensionDemoManager.h"
 
-#include <Windows.h>
-#include <shellapi.h>
 #include <algorithm>
 #include <chrono>
 #include <cctype>
@@ -17,10 +15,26 @@
 #include <TaskRun.h>
 #include "AcceptedDomains.h"
 
+#include <Windows.h>
+#include <shellapi.h>
+#undef SendMessage
+#undef PostMessage
+#undef MessageBox
+
 namespace fs = std::filesystem;
 
 namespace
 {
+	void CallV8Callback(CefRefPtr<CefV8Value> fn, CefRefPtr<CefV8Value> arg)
+	{
+		if (!fn.get())
+			return;
+		CefV8ValueList args;
+		args.push_back(arg);
+		CefRefPtr<CefV8Value> retval;
+		CefRefPtr<CefV8Exception> exception;
+		fn->ExecuteFunction(nullptr, args, retval, exception, false);
+	}
 	struct DemoFileEntry
 	{
 		std::string name;
@@ -159,7 +173,7 @@ namespace
 
 	bool HasExtensionCI(const std::string& name, const char* ext)
 	{
-		size_t ext_len = strlen(ext);
+		size_t ext_len = std::strlen(ext);
 		return name.size() > ext_len && _stricmp(name.c_str() + name.size() - ext_len, ext) == 0;
 	}
 
@@ -334,8 +348,7 @@ bool CExtensionDemoManagerHandler::Execute(
 					item->SetValue("modifiedUnix", CefV8Value::CreateDouble(d.modified_unix), defProp);
 					arr->SetValue(idx++, item);
 				}
-				CefV8ValueList args{ arr };
-				resolve->ExecuteFunction(nullptr, args);
+				CallV8Callback(resolve, arr);
 			}));
 		});
 		return true;
@@ -343,8 +356,8 @@ bool CExtensionDemoManagerHandler::Execute(
 
 	if (name == "playDemo" && arguments.size() >= 5)
 	{
-		std::string demo_name = arguments[0]->GetStringValue();
-		std::string folder = arguments[1]->GetStringValue();
+		std::string demo_name = std::string(arguments[0]->GetStringValue());
+		std::string folder = std::string(arguments[1]->GetStringValue());
 		bool use_viewdemo = arguments[2]->GetBoolValue();
 		auto resolve = arguments[3];
 		auto reject = arguments[4];
@@ -370,15 +383,9 @@ bool CExtensionDemoManagerHandler::Execute(
 			CefPostTask(TID_UI, new CefFunctionTask([context, resolve, reject, ok] {
 				CefV8ContextCapture capture(context);
 				if (ok)
-				{
-					CefV8ValueList args{ CefV8Value::CreateBool(true) };
-					resolve->ExecuteFunction(nullptr, args);
-				}
+					CallV8Callback(resolve, CefV8Value::CreateBool(true));
 				else
-				{
-					CefV8ValueList args{ CefV8Value::CreateString("Invalid or missing demo file") };
-					reject->ExecuteFunction(nullptr, args);
-				}
+					CallV8Callback(reject, CefV8Value::CreateString("Invalid or missing demo file"));
 			}));
 		});
 		return true;
@@ -386,8 +393,8 @@ bool CExtensionDemoManagerHandler::Execute(
 
 	if (name == "deleteDemo" && arguments.size() >= 4)
 	{
-		std::string demo_name = arguments[0]->GetStringValue();
-		std::string folder = arguments[1]->GetStringValue();
+		std::string demo_name = std::string(arguments[0]->GetStringValue());
+		std::string folder = std::string(arguments[1]->GetStringValue());
 		auto resolve = arguments[2];
 		auto reject = arguments[3];
 
@@ -399,15 +406,9 @@ bool CExtensionDemoManagerHandler::Execute(
 			CefPostTask(TID_UI, new CefFunctionTask([context, resolve, reject, ok] {
 				CefV8ContextCapture capture(context);
 				if (ok)
-				{
-					CefV8ValueList args{ CefV8Value::CreateBool(true) };
-					resolve->ExecuteFunction(nullptr, args);
-				}
+					CallV8Callback(resolve, CefV8Value::CreateBool(true));
 				else
-				{
-					CefV8ValueList args{ CefV8Value::CreateString("Failed to delete demo file") };
-					reject->ExecuteFunction(nullptr, args);
-				}
+					CallV8Callback(reject, CefV8Value::CreateString("Failed to delete demo file"));
 			}));
 		});
 		return true;
@@ -415,9 +416,9 @@ bool CExtensionDemoManagerHandler::Execute(
 
 	if (name == "renameDemo" && arguments.size() >= 5)
 	{
-		std::string old_name = arguments[0]->GetStringValue();
-		std::string new_name = NormalizeDemoName(arguments[1]->GetStringValue());
-		std::string folder = arguments[2]->GetStringValue();
+		std::string old_name = std::string(arguments[0]->GetStringValue());
+		std::string new_name = NormalizeDemoName(std::string(arguments[1]->GetStringValue()));
+		std::string folder = std::string(arguments[2]->GetStringValue());
 		auto resolve = arguments[3];
 		auto reject = arguments[4];
 
@@ -439,15 +440,9 @@ bool CExtensionDemoManagerHandler::Execute(
 			CefPostTask(TID_UI, new CefFunctionTask([context, resolve, reject, ok, new_name] {
 				CefV8ContextCapture capture(context);
 				if (ok)
-				{
-					CefV8ValueList args{ CefV8Value::CreateString(new_name) };
-					resolve->ExecuteFunction(nullptr, args);
-				}
+					CallV8Callback(resolve, CefV8Value::CreateString(new_name));
 				else
-				{
-					CefV8ValueList args{ CefV8Value::CreateString("Failed to rename demo file") };
-					reject->ExecuteFunction(nullptr, args);
-				}
+					CallV8Callback(reject, CefV8Value::CreateString("Failed to rename demo file"));
 			}));
 		});
 		return true;
@@ -455,7 +450,7 @@ bool CExtensionDemoManagerHandler::Execute(
 
 	if (name == "openDemoFolder" && arguments.size() >= 1)
 	{
-		std::string folder = arguments[0]->GetStringValue();
+		std::string folder = std::string(arguments[0]->GetStringValue());
 		if (folder.empty()) folder = "cstrike";
 		TaskCoro::RunInMainThread([folder] {
 			OpenFolderInExplorer(folder);
@@ -485,8 +480,7 @@ bool CExtensionDemoManagerHandler::Execute(
 					item->SetValue("previewable", CefV8Value::CreateBool(s.previewable), defProp);
 					arr->SetValue(idx++, item);
 				}
-				CefV8ValueList args{ arr };
-				resolve->ExecuteFunction(nullptr, args);
+				CallV8Callback(resolve, arr);
 			}));
 		});
 		return true;
@@ -494,8 +488,8 @@ bool CExtensionDemoManagerHandler::Execute(
 
 	if (name == "openScreenshotFile" && arguments.size() >= 2)
 	{
-		std::string shot_name = arguments[0]->GetStringValue();
-		std::string folder = arguments[1]->GetStringValue();
+		std::string shot_name = std::string(arguments[0]->GetStringValue());
+		std::string folder = std::string(arguments[1]->GetStringValue());
 		if (folder.empty()) folder = "cstrike";
 		TaskCoro::RunInMainThread([shot_name, folder] {
 			fs::path target;
@@ -511,8 +505,8 @@ bool CExtensionDemoManagerHandler::Execute(
 
 	if (name == "deleteScreenshot" && arguments.size() >= 4)
 	{
-		std::string shot_name = arguments[0]->GetStringValue();
-		std::string folder = arguments[1]->GetStringValue();
+		std::string shot_name = std::string(arguments[0]->GetStringValue());
+		std::string folder = std::string(arguments[1]->GetStringValue());
 		auto resolve = arguments[2];
 		auto reject = arguments[3];
 
@@ -523,15 +517,9 @@ bool CExtensionDemoManagerHandler::Execute(
 			CefPostTask(TID_UI, new CefFunctionTask([context, resolve, reject, ok] {
 				CefV8ContextCapture capture(context);
 				if (ok)
-				{
-					CefV8ValueList args{ CefV8Value::CreateBool(true) };
-					resolve->ExecuteFunction(nullptr, args);
-				}
+					CallV8Callback(resolve, CefV8Value::CreateBool(true));
 				else
-				{
-					CefV8ValueList args{ CefV8Value::CreateString("Failed to delete screenshot") };
-					reject->ExecuteFunction(nullptr, args);
-				}
+					CallV8Callback(reject, CefV8Value::CreateString("Failed to delete screenshot"));
 			}));
 		});
 		return true;

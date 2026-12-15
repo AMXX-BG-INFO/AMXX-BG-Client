@@ -19,6 +19,17 @@ namespace fs = std::filesystem;
 
 namespace
 {
+	void CallV8Callback(CefRefPtr<CefV8Value> fn, CefRefPtr<CefV8Value> arg)
+	{
+		if (!fn.get())
+			return;
+		CefV8ValueList args;
+		args.push_back(arg);
+		CefRefPtr<CefV8Value> retval;
+		CefRefPtr<CefV8Exception> exception;
+		fn->ExecuteFunction(nullptr, args, retval, exception, false);
+	}
+
 	struct CvarCommand
 	{
 		const char* name;
@@ -412,8 +423,7 @@ namespace
 			chObj->SetValue("dynamic", CefV8Value::CreateInt(snap.crosshair.dynamic), defProp);
 			obj->SetValue("crosshair", chObj, defProp);
 
-			CefV8ValueList args{ obj };
-			resolve->ExecuteFunction(nullptr, args);
+			CallV8Callback(resolve, obj);
 		}));
 	}
 } // namespace
@@ -438,7 +448,7 @@ bool CExtensionProfileManagerHandler::Execute(
 
 	if (name == "applyProfile" && arguments.size() >= 3)
 	{
-		std::string profile_id = arguments[0]->GetStringValue();
+		std::string profile_id = std::string(arguments[0]->GetStringValue());
 		auto resolve = arguments[1];
 		auto reject = arguments[2];
 
@@ -448,8 +458,7 @@ bool CExtensionProfileManagerHandler::Execute(
 			{
 				CefPostTask(TID_UI, new CefFunctionTask([context, reject] {
 					CefV8ContextCapture capture(context);
-					CefV8ValueList args{ CefV8Value::CreateString("Unknown profile") };
-					reject->ExecuteFunction(nullptr, args);
+					CallV8Callback(reject, CefV8Value::CreateString("Unknown profile"));
 				}));
 				return;
 			}
@@ -496,8 +505,7 @@ bool CExtensionProfileManagerHandler::Execute(
 			{
 				CefPostTask(TID_UI, new CefFunctionTask([context, reject] {
 					CefV8ContextCapture capture(context);
-					CefV8ValueList args{ CefV8Value::CreateString("Could not backup cstrike/config.cfg") };
-					reject->ExecuteFunction(nullptr, args);
+					CallV8Callback(reject, CefV8Value::CreateString("Could not backup cstrike/config.cfg"));
 				}));
 				return;
 			}
@@ -516,8 +524,7 @@ bool CExtensionProfileManagerHandler::Execute(
 			{
 				CefPostTask(TID_UI, new CefFunctionTask([context, reject] {
 					CefV8ContextCapture capture(context);
-					CefV8ValueList args{ CefV8Value::CreateString("Backup file not found") };
-					reject->ExecuteFunction(nullptr, args);
+					CallV8Callback(reject, CefV8Value::CreateString("Backup file not found"));
 				}));
 				return;
 			}
@@ -528,8 +535,8 @@ bool CExtensionProfileManagerHandler::Execute(
 
 	if (name == "setProfileCvar" && arguments.size() >= 4)
 	{
-		std::string cvar_name = arguments[0]->GetStringValue();
-		std::string cvar_value = arguments[1]->GetStringValue();
+		std::string cvar_name = std::string(arguments[0]->GetStringValue());
+		std::string cvar_value = std::string(arguments[1]->GetStringValue());
 		auto resolve = arguments[2];
 		auto reject = arguments[3];
 
@@ -538,8 +545,7 @@ bool CExtensionProfileManagerHandler::Execute(
 			{
 				CefPostTask(TID_UI, new CefFunctionTask([context, reject] {
 					CefV8ContextCapture capture(context);
-					CefV8ValueList args{ CefV8Value::CreateString("Invalid cvar or value") };
-					reject->ExecuteFunction(nullptr, args);
+					CallV8Callback(reject, CefV8Value::CreateString("Invalid cvar or value"));
 				}));
 				return;
 			}
@@ -560,8 +566,8 @@ bool CExtensionProfileManagerHandler::Execute(
 	if (name == "setCrosshair" && arguments.size() >= 7)
 	{
 		int ch_type = std::clamp(arguments[0]->GetIntValue(), 0, 3);
-		std::string ch_size = arguments[1]->GetStringValue();
-		std::string ch_color = arguments[2]->GetStringValue();
+		std::string ch_size = std::string(arguments[1]->GetStringValue());
+		std::string ch_color = std::string(arguments[2]->GetStringValue());
 		int ch_trans = arguments[3]->GetIntValue() ? 1 : 0;
 		int ch_dyn = arguments[4]->GetIntValue() ? 1 : 0;
 		auto resolve = arguments[5];
@@ -573,8 +579,7 @@ bool CExtensionProfileManagerHandler::Execute(
 			{
 				CefPostTask(TID_UI, new CefFunctionTask([context, reject] {
 					CefV8ContextCapture capture(context);
-					CefV8ValueList args{ CefV8Value::CreateString("Invalid crosshair parameters") };
-					reject->ExecuteFunction(nullptr, args);
+					CallV8Callback(reject, CefV8Value::CreateString("Invalid crosshair parameters"));
 				}));
 				return;
 			}

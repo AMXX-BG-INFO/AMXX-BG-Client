@@ -1,11 +1,15 @@
 #include "ExtensionGameUiApi.h"
 
-#include <Windows.h>
 #include <TaskRun.h>
 
 #include "../GameUi.h"
 #include "BasePanel.h"
 #include "AcceptedDomains.h"
+
+#include <Windows.h>
+#undef SendMessage
+#undef PostMessage
+#undef MessageBox
 
 CExtensionGameUiApiEvents::CExtensionGameUiApiEvents(CefRefPtr<CefV8Context> context)
 	: context_(context) { }
@@ -191,7 +195,7 @@ ContainerExtensionGameUiApi::ContainerExtensionGameUiApi() {
 					if(!IsV8CurrentContextOnAcceptedDomain())
 						return false;
 
-					std::string utf8 = arguments[0]->GetStringValue();
+					std::string utf8 = std::string(arguments[0]->GetStringValue());
 					if (utf8.size() > 1024)
 						utf8.resize(1024);
 
