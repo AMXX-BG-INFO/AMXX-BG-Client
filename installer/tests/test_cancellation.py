@@ -25,7 +25,7 @@ class CancellationTests(InstallerFixture):
         before = self.Inventory(self.destination)
         self.overlay["cstrike.exe"] = b"launcher 2"
         self.Bundle("2.0.0")
-        for phase in ("Preparing update and backups...", "Updating NextClient files...", "Verifying installation..."):
+        for phase in ("Preparing update and backups...", "Updating AMXX-BG Client files...", "Verifying installation..."):
             with self.subTest(phase=phase):
                 cancel = self.root / "cancel"
                 cancel.unlink(missing_ok=True)
