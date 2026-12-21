@@ -2,6 +2,7 @@
 
 #include <GameUi.h>
 #include <TaskRun.h>
+#include <next_engine_mini/MatchmakingServersInterface.h>
 
 #include "AcceptedDomains.h"
 #include <nitro_utils/net_utils.h>

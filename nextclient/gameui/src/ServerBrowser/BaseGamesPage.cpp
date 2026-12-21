@@ -1170,10 +1170,11 @@ bool CBaseGamesPage::MatchesServerInfoFilters(const serveritem_t& server) const
     if (m_bFilterBgOnlyServers)
     {
         bool is_bg_country = server.next_details.country_code[0] && !V_stricmp(server.next_details.country_code, "BG");
-        bool has_bg_tag = Q_stristr(server.gs.GetName(), "[BG]") != nullptr ||
-                          Q_stristr(server.gs.GetName(), "(BG)") != nullptr ||
-                          Q_stristr(server.gs.GetName(), "AMXX-BG") != nullptr ||
-                          Q_stristr(server.gs.GetName(), "BULGARIA") != nullptr;
+        const std::string server_name = server.gs.GetName();
+        bool has_bg_tag = Q_stristr(server_name.c_str(), "[BG]") != nullptr ||
+                          Q_stristr(server_name.c_str(), "(BG)") != nullptr ||
+                          Q_stristr(server_name.c_str(), "AMXX-BG") != nullptr ||
+                          Q_stristr(server_name.c_str(), "BULGARIA") != nullptr;
         if (!is_bg_country && !has_bg_tag)
             return false;
     }
