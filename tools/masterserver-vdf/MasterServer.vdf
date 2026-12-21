@@ -1,0 +1,14 @@
+"MasterServer"
+{
+	"Selected"		"0"
+	"CacheServers"		"true"
+	"Servers"
+	{
+		"AMXX-BG.INFO"
+		{
+			"address"		"master.amxx-bg.info:27010"
+			"site"		"https://master.amxx-bg.info/"
+			"region"		"0xFF"
+		}
+	}
+}

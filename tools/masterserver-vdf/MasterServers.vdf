@@ -1,0 +1,17 @@
+"MasterServers"
+{
+	"hl1"
+	{
+		"0"
+		{
+			"addr"		"master.amxx-bg.info:27010"
+		}
+	}
+	"hl2"
+	{
+		"0"
+		{
+			"addr"		"master.amxx-bg.info:27010"
+		}
+	}
+}

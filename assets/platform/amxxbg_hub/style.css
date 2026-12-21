@@ -1102,7 +1102,9 @@ html, body {
 
 .hero-card {
 	padding: 18px 20px;
-	background: -webkit-linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, rgba(18, 24, 35, 0.95) 60%);
+	background: -webkit-linear-gradient(135deg, rgba(13, 17, 24, 0.88) 0%, rgba(18, 24, 35, 0.82) 55%, rgba(245, 158, 11, 0.16) 100%), url('background.jpg');
+	background-size: cover;
+	background-position: center;
 	border: 1px solid rgba(245, 158, 11, 0.35);
 	border-radius: 7px;
 	margin-bottom: 14px;

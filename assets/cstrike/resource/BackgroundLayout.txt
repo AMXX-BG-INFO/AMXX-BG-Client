@@ -1,0 +1,13 @@
+resolution 1024 576
+resource/background/amxxbg_1_a.tga	scaled	0	0
+resource/background/amxxbg_1_b.tga	scaled	256	0
+resource/background/amxxbg_1_c.tga	scaled	512	0
+resource/background/amxxbg_1_d.tga	scaled	768	0
+resource/background/amxxbg_2_a.tga	scaled	0	256
+resource/background/amxxbg_2_b.tga	scaled	256	256
+resource/background/amxxbg_2_c.tga	scaled	512	256
+resource/background/amxxbg_2_d.tga	scaled	768	256
+resource/background/amxxbg_3_a.tga	scaled	0	512
+resource/background/amxxbg_3_b.tga	scaled	256	512
+resource/background/amxxbg_3_c.tga	scaled	512	512
+resource/background/amxxbg_3_d.tga	scaled	768	512
